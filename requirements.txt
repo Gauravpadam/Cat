@@ -1,0 +1,28 @@
+# Jarvis Voice Assistant Dependencies
+
+# Speech Recognition (Whisper - local)
+openai-whisper>=20231117
+
+# Text-to-Speech (offline - basic)
+pyttsx3>=2.90
+
+# Text-to-Speech (neural - optional, for better quality)
+piper-tts>=1.2.0
+
+# Audio capture and playback
+pyaudio>=0.2.14
+sounddevice>=0.4.6
+
+# AI Processing (LangChain + Ollama)
+langchain-ollama>=0.1.0
+langchain-core>=0.2.0
+
+# Audio processing
+numpy>=1.24.0
+
+# macOS audio support (required for pyttsx3 on macOS)
+pyobjc>=9.0; sys_platform == 'darwin'
+
+# Development and testing
+pytest>=7.4.0
+hypothesis>=6.92.0
