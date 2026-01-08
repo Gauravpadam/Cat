@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Main entry point for the Jarvis Voice Assistant.
+"""Main entry point for the Cat Voice Assistant.
 
 This module provides a CLI interface to configure and run the voice assistant.
 It parses command-line arguments, creates the configuration, and starts the
@@ -11,28 +11,29 @@ Requirements:
     - 4.3: Handle keyboard interrupt gracefully
 
 Usage:
-    python -m jarvis.src.main [options]
+    python -m cat.src.main [options]
     
 Examples:
     # Run with defaults
-    python -m jarvis.src.main
+    python -m cat.src.main
     
     # Use a smaller Whisper model for faster recognition
-    python -m jarvis.src.main --whisper-model tiny
+    python -m cat.src.main --whisper-model tiny
     
     # Use a different Ollama model
-    python -m jarvis.src.main --ai-model mistral
+    python -m cat.src.main --ai-model mistral
     
     # Adjust speech rate
-    python -m jarvis.src.main --speech-rate 180
+    python -m cat.src.main --speech-rate 180
 """
 
 import argparse
 import sys
 from typing import Optional
 
-from jarvis.src.voice.config import AssistantConfig, WhisperModelSize, TTSBackend
-from jarvis.src.voice.voice_assistant import VoiceAssistant
+from cat.src.voice.config import AssistantConfig, WhisperModelSize, TTSBackend
+from cat.src.voice.voice_assistant import VoiceAssistant
+from cat.src.voice.agent import VoiceAgent
 
 
 def parse_args(args: Optional[list[str]] = None) -> argparse.Namespace:
@@ -45,8 +46,8 @@ def parse_args(args: Optional[list[str]] = None) -> argparse.Namespace:
         Parsed arguments namespace
     """
     parser = argparse.ArgumentParser(
-        prog="jarvis",
-        description="Jarvis Voice Assistant - A continuous speech-to-speech AI assistant",
+        prog="cat",
+        description="Cat Voice Assistant - A continuous speech-to-speech AI assistant",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     
@@ -95,7 +96,7 @@ def parse_args(args: Optional[list[str]] = None) -> argparse.Namespace:
     ai_group.add_argument(
         "--system-prompt",
         type=str,
-        default="You are Jarvis, a helpful voice assistant. Keep responses concise and conversational.",
+        default="You are Cat, a helpful voice assistant. Keep responses concise and conversational.",
         help="System prompt for the AI assistant",
     )
     
@@ -125,6 +126,25 @@ def parse_args(args: Optional[list[str]] = None) -> argparse.Namespace:
         type=float,
         default=1.0,
         help="Speech volume (0.0-1.0, pyttsx3 only)",
+    )
+    
+    # Agent mode settings
+    agent_group = parser.add_argument_group("Agent Mode")
+    agent_group.add_argument(
+        "--agent-mode",
+        action="store_true",
+        help="Run as LangGraph ReAct agent with listen/speak tools",
+    )
+    agent_group.add_argument(
+        "--show-cat",
+        action="store_true",
+        help="Show animated cat window that speaks with audio",
+    )
+    agent_group.add_argument(
+        "--assets-dir",
+        type=str,
+        default=None,
+        help="Directory containing cat sprite images (optional)",
     )
     
     return parser.parse_args(args)
@@ -169,11 +189,12 @@ def create_config_from_args(args: argparse.Namespace) -> AssistantConfig:
         piper_model_path=args.piper_model,
         speech_rate=args.speech_rate,
         speech_volume=args.speech_volume,
+        agent_mode=args.agent_mode,
     )
 
 
 def main(args: Optional[list[str]] = None) -> int:
-    """Main entry point for the Jarvis Voice Assistant.
+    """Main entry point for the Cat Voice Assistant.
     
     Parses command-line arguments, creates configuration, and runs
     the voice assistant. Handles keyboard interrupts gracefully.
@@ -196,11 +217,8 @@ def main(args: Optional[list[str]] = None) -> int:
         # Create configuration from arguments
         config = create_config_from_args(parsed_args)
         
-        # Create and run voice assistant
-        assistant = VoiceAssistant(config=config)
-        
         print("=" * 50)
-        print("  Jarvis Voice Assistant")
+        print("  Cat Voice Assistant")
         print("=" * 50)
         print(f"  Whisper Model: {config.whisper_model.value}")
         print(f"  AI Model: {config.ai_model}")
@@ -208,11 +226,21 @@ def main(args: Optional[list[str]] = None) -> int:
         print(f"  TTS Backend: {config.tts_backend.value}")
         if config.tts_backend == TTSBackend.PIPER and config.piper_model_path:
             print(f"  Piper Model: {config.piper_model_path}")
+        print(f"  Mode: {'Agent (ReAct)' if config.agent_mode else 'Classic'}")
         print("=" * 50)
         print()
         
-        # Run the assistant (blocks until terminated)
-        assistant.run()
+        # Run the appropriate mode
+        if config.agent_mode:
+            agent = VoiceAgent(
+                config=config,
+                show_cat=parsed_args.show_cat,
+                assets_dir=parsed_args.assets_dir,
+            )
+            agent.run()
+        else:
+            assistant = VoiceAssistant(config=config)
+            assistant.run()
         
         return 0
         

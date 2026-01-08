@@ -1,4 +1,4 @@
-"""VoiceAssistant orchestrator for the Jarvis Voice Assistant.
+"""VoiceAssistant orchestrator for the Cat Voice Assistant.
 
 This module contains the main VoiceAssistant class that coordinates
 speech recognition, AI processing, and speech synthesis components
@@ -9,17 +9,17 @@ import signal
 import sys
 from typing import Optional
 
-from jarvis.src.voice.config import AssistantConfig, TTSBackend
-from jarvis.src.voice.exceptions import (
+from cat.src.voice.config import AssistantConfig, TTSBackend
+from cat.src.voice.exceptions import (
     VoiceAssistantError,
     SpeechRecognitionError,
     MicrophoneUnavailableError,
     AIProcessingError,
     SpeechSynthesisError,
 )
-from jarvis.src.voice.ai_processor import AIProcessor, LangChainOllamaProcessor
-from jarvis.src.voice.speech_recognizer import SpeechRecognizer, WhisperSpeechRecognizer
-from jarvis.src.voice.speech_synthesizer import SpeechSynthesizer, Pyttsx3Synthesizer, PiperSynthesizer
+from cat.src.voice.ai_processor import AIProcessor, LangChainOllamaProcessor
+from cat.src.voice.speech_recognizer import SpeechRecognizer, WhisperSpeechRecognizer
+from cat.src.voice.speech_synthesizer import SpeechSynthesizer, Pyttsx3Synthesizer, PiperSynthesizer
 
 
 class VoiceAssistant:
@@ -186,7 +186,7 @@ class VoiceAssistant:
         self._running = True
         self._setup_signal_handlers()
         
-        print("Jarvis Voice Assistant started. Say 'exit', 'quit', 'goodbye', or 'stop' to terminate.")
+        print("Cat Voice Assistant started. Say 'exit', 'quit', 'goodbye', or 'stop' to terminate.")
         print("Listening...")
         
         try:
@@ -211,7 +211,7 @@ class VoiceAssistant:
                         self.synthesizer.speak("Goodbye!")
                         break
                     
-                    print(f"Jarvis: {response}")
+                    print(f"Cat: {response}")
                     
                     # Pause recognizer during speech (Requirement 3.3)
                     self.recognizer.pause()

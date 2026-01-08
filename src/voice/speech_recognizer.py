@@ -1,4 +1,4 @@
-"""Speech recognition module for the Jarvis Voice Assistant.
+"""Speech recognition module for the Cat Voice Assistant.
 
 This module provides speech recognition capabilities using OpenAI Whisper
 running locally for speech-to-text conversion.
@@ -13,7 +13,7 @@ from typing import Optional
 
 import numpy as np
 
-from jarvis.src.voice.exceptions import (
+from cat.src.voice.exceptions import (
     SpeechRecognitionError,
     MicrophoneUnavailableError,
 )

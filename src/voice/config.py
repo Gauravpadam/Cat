@@ -1,4 +1,4 @@
-"""Configuration module for the Jarvis Voice Assistant.
+"""Configuration module for the Cat Voice Assistant.
 
 This module defines configuration dataclasses and enums for the voice assistant,
 including settings for speech recognition (Whisper), AI processing (LangChain Ollama),
@@ -64,10 +64,10 @@ class AssistantConfig:
     
     # AI settings (LangChain + Ollama)
     ai_backend: AIBackend = AIBackend.LANGCHAIN_OLLAMA
-    ai_model: str = "llama3.1"
+    ai_model: str = "gpt-oss:120b-cloud"
     ollama_base_url: str = "http://localhost:11434"
     ai_temperature: float = 0.7
-    system_prompt: str = "You are Jarvis, a helpful voice assistant. Keep responses concise and conversational."
+    system_prompt: str = "You are Cat, a helpful voice assistant. Keep responses concise and conversational."
     
     # TTS settings
     tts_backend: TTSBackend = TTSBackend.PYTTSX3
@@ -79,6 +79,10 @@ class AssistantConfig:
     exit_commands: tuple[str, ...] = field(
         default_factory=lambda: ("exit", "quit", "goodbye", "stop")
     )
+    
+    # Agent mode settings
+    agent_mode: bool = False
+    agent_system_prompt: str = ""  # Uses default from agent.py if empty
     
     def __post_init__(self) -> None:
         """Validate configuration values after initialization."""

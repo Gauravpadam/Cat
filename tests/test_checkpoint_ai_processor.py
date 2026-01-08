@@ -11,16 +11,16 @@ import pytest
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 
 # Test imports work correctly
-from jarvis.src.voice.exceptions import (
+from cat.src.voice.exceptions import (
     VoiceAssistantError,
     SpeechRecognitionError,
     AIProcessingError,
     SpeechSynthesisError,
     MicrophoneUnavailableError,
 )
-from jarvis.src.voice.models import ConversationContext, create_message
-from jarvis.src.voice.config import AssistantConfig, WhisperModelSize, AIBackend
-from jarvis.src.voice.ai_processor import AIProcessor, LangChainOllamaProcessor
+from cat.src.voice.models import ConversationContext, create_message
+from cat.src.voice.config import AssistantConfig, WhisperModelSize, AIBackend
+from cat.src.voice.ai_processor import AIProcessor, LangChainOllamaProcessor
 
 
 class TestExceptionHierarchy:

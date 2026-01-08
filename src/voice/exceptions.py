@@ -1,4 +1,4 @@
-"""Custom exception hierarchy for the Jarvis Voice Assistant.
+"""Custom exception hierarchy for the Cat Voice Assistant.
 
 This module defines all custom exceptions used throughout the voice assistant,
 providing a clear hierarchy for error handling and recovery.

@@ -7,38 +7,40 @@ This package contains the voice assistant components:
 - VoiceAssistant: Main orchestrator
 """
 
-from jarvis.src.voice.config import (
+from cat.src.voice.config import (
     AssistantConfig,
     WhisperModelSize,
     AIBackend,
     TTSBackend,
 )
-from jarvis.src.voice.exceptions import (
+from cat.src.voice.exceptions import (
     VoiceAssistantError,
     SpeechRecognitionError,
     MicrophoneUnavailableError,
     AIProcessingError,
     SpeechSynthesisError,
 )
-from jarvis.src.voice.models import (
+from cat.src.voice.models import (
     ConversationContext,
     MessageRole,
     create_message,
 )
-from jarvis.src.voice.ai_processor import (
+from cat.src.voice.ai_processor import (
     AIProcessor,
     LangChainOllamaProcessor,
 )
-from jarvis.src.voice.speech_recognizer import (
+from cat.src.voice.speech_recognizer import (
     SpeechRecognizer,
     WhisperSpeechRecognizer,
 )
-from jarvis.src.voice.speech_synthesizer import (
+from cat.src.voice.speech_synthesizer import (
     SpeechSynthesizer,
     Pyttsx3Synthesizer,
     PiperSynthesizer,
 )
-from jarvis.src.voice.voice_assistant import VoiceAssistant
+from cat.src.voice.voice_assistant import VoiceAssistant
+from cat.src.voice.tools import listen, speak, set_recognizer, set_synthesizer
+from cat.src.voice.agent import VoiceAgent
 
 __all__ = [
     # Config
@@ -68,4 +70,11 @@ __all__ = [
     "PiperSynthesizer",
     # Voice Assistant
     "VoiceAssistant",
+    # Tools
+    "listen",
+    "speak",
+    "set_recognizer",
+    "set_synthesizer",
+    # Agent
+    "VoiceAgent",
 ]

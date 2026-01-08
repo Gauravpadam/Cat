@@ -1,4 +1,4 @@
-"""AI Processor module for the Jarvis Voice Assistant.
+"""AI Processor module for the Cat Voice Assistant.
 
 This module defines the abstract base class for AI processors and
 the LangChain Ollama implementation for response generation.
@@ -14,7 +14,7 @@ from langchain_core.messages import (
     SystemMessage,
 )
 
-from jarvis.src.voice.exceptions import AIProcessingError
+from cat.src.voice.exceptions import AIProcessingError
 
 
 class AIProcessor(ABC):

@@ -1,4 +1,4 @@
-"""Speech synthesis module for the Jarvis Voice Assistant.
+"""Speech synthesis module for the Cat Voice Assistant.
 
 This module provides text-to-speech functionality using pyttsx3 for offline
 speech synthesis and Piper for neural TTS. It defines an abstract base class 
@@ -6,13 +6,18 @@ for speech synthesizers and concrete implementations.
 """
 
 import io
+import time
 import wave
 from abc import ABC, abstractmethod
-from typing import Optional
+from typing import Optional, Callable
 
 import pyttsx3
 
-from jarvis.src.voice.exceptions import SpeechSynthesisError
+from cat.src.voice.exceptions import SpeechSynthesisError
+
+
+# Type alias for amplitude callback
+AmplitudeCallback = Callable[[float], None]
 
 
 class SpeechSynthesizer(ABC):
@@ -21,6 +26,19 @@ class SpeechSynthesizer(ABC):
     This class defines the interface for speech synthesizers. Implementations
     must provide methods to convert text to speech and stop playback.
     """
+    
+    def __init__(self) -> None:
+        """Initialize the synthesizer."""
+        self._amplitude_callback: Optional[AmplitudeCallback] = None
+    
+    def set_amplitude_callback(self, callback: Optional[AmplitudeCallback]) -> None:
+        """Set callback to receive amplitude values during speech.
+        
+        Args:
+            callback: Function that receives amplitude (0.0-1.0) during playback.
+                     Set to None to disable.
+        """
+        self._amplitude_callback = callback
     
     @abstractmethod
     def speak(self, text: str) -> None:
@@ -51,6 +69,9 @@ class Pyttsx3Synthesizer(SpeechSynthesizer):
     This implementation uses pyttsx3 for offline text-to-speech synthesis.
     It supports configurable speech rate and volume.
     
+    Note: pyttsx3 doesn't expose audio stream, so amplitude callback
+    simulates mouth movement by cycling through states while speaking.
+    
     Attributes:
         _engine: The pyttsx3 engine instance.
         _rate: Speech rate in words per minute.
@@ -67,9 +88,11 @@ class Pyttsx3Synthesizer(SpeechSynthesizer):
         Raises:
             SpeechSynthesisError: If the TTS engine fails to initialize.
         """
+        super().__init__()
         self._rate = rate
         self._volume = volume
         self._engine: pyttsx3.Engine | None = None
+        self._is_speaking = False
         
         try:
             self._engine = pyttsx3.init()
@@ -82,6 +105,7 @@ class Pyttsx3Synthesizer(SpeechSynthesizer):
         """Convert text to speech and play it.
         
         This method blocks until speech is complete.
+        Simulates amplitude by cycling values if callback is set.
         
         Args:
             text: The text to convert to speech.
@@ -95,11 +119,34 @@ class Pyttsx3Synthesizer(SpeechSynthesizer):
         if self._engine is None:
             raise SpeechSynthesisError("TTS engine not initialized")
         
+        self._is_speaking = True
+        
         try:
+            # If we have a callback, simulate mouth movement
+            if self._amplitude_callback:
+                import threading
+                
+                def animate_mouth():
+                    """Cycle through amplitude values while speaking."""
+                    amplitudes = [0.2, 0.5, 0.8, 0.5, 0.3, 0.6, 0.9, 0.4]
+                    idx = 0
+                    while self._is_speaking:
+                        self._amplitude_callback(amplitudes[idx % len(amplitudes)])
+                        idx += 1
+                        time.sleep(0.1)
+                    self._amplitude_callback(0.0)
+                
+                anim_thread = threading.Thread(target=animate_mouth, daemon=True)
+                anim_thread.start()
+            
             self._engine.say(text)
             self._engine.runAndWait()
         except Exception as e:
             raise SpeechSynthesisError(f"Speech synthesis failed: {e}") from e
+        finally:
+            self._is_speaking = False
+            if self._amplitude_callback:
+                self._amplitude_callback(0.0)
     
     def stop(self) -> None:
         """Stop current speech playback.
@@ -119,6 +166,8 @@ class PiperSynthesizer(SpeechSynthesizer):
     
     This implementation uses Piper for high-quality neural text-to-speech synthesis.
     Piper runs locally and produces natural-sounding speech.
+    
+    Supports amplitude callback with real audio amplitude values.
     
     Requires downloading a voice model (.onnx file) from:
     https://github.com/rhasspy/piper/releases
@@ -144,6 +193,7 @@ class PiperSynthesizer(SpeechSynthesizer):
         Raises:
             SpeechSynthesisError: If the model fails to load.
         """
+        super().__init__()
         self._model_path = model_path
         self._voice = None
         self._is_speaking = False
@@ -163,6 +213,7 @@ class PiperSynthesizer(SpeechSynthesizer):
         """Convert text to speech and play it using Piper.
         
         This method blocks until speech is complete.
+        Calls amplitude callback with real audio amplitude values.
         
         Args:
             text: The text to convert to speech.
@@ -200,10 +251,37 @@ class PiperSynthesizer(SpeechSynthesizer):
             audio_data = b''.join(audio_chunks)
             audio_array = np.frombuffer(audio_data, dtype=np.int16)
             
-            # Play audio (blocking)
+            # Play audio with amplitude callback
             if not self._should_stop and len(audio_array) > 0:
-                sd.play(audio_array, sample_rate)
-                sd.wait()
+                if self._amplitude_callback:
+                    # Play in chunks to get amplitude
+                    chunk_size = int(sample_rate * 0.05)  # 50ms chunks
+                    
+                    # Start non-blocking playback
+                    sd.play(audio_array, sample_rate)
+                    
+                    # Calculate and send amplitude while playing
+                    total_samples = len(audio_array)
+                    for i in range(0, total_samples, chunk_size):
+                        if self._should_stop:
+                            sd.stop()
+                            break
+                        
+                        chunk = audio_array[i:i + chunk_size]
+                        # Calculate RMS amplitude
+                        rms = np.sqrt(np.mean(chunk.astype(np.float32) ** 2))
+                        # Normalize to 0-1 range (16-bit audio max is 32768)
+                        amplitude = min(1.0, rms / 8000)  # Adjusted for typical speech
+                        self._amplitude_callback(amplitude)
+                        
+                        time.sleep(0.05)  # Match chunk duration
+                    
+                    sd.wait()
+                    self._amplitude_callback(0.0)
+                else:
+                    # Simple blocking playback
+                    sd.play(audio_array, sample_rate)
+                    sd.wait()
                 
         except ImportError as e:
             raise SpeechSynthesisError(
@@ -213,6 +291,8 @@ class PiperSynthesizer(SpeechSynthesizer):
             raise SpeechSynthesisError(f"Piper speech synthesis failed: {e}") from e
         finally:
             self._is_speaking = False
+            if self._amplitude_callback:
+                self._amplitude_callback(0.0)
     
     def stop(self) -> None:
         """Stop current speech playback.

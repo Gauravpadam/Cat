@@ -1,4 +1,4 @@
-"""Data models for the Jarvis Voice Assistant.
+"""Data models for the Cat Voice Assistant.
 
 This module defines the data models used throughout the voice assistant,
 using LangChain's message types for seamless integration with ChatOllama.
