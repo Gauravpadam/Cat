@@ -146,6 +146,17 @@ def parse_args(args: Optional[list[str]] = None) -> argparse.Namespace:
         default=None,
         help="Directory containing cat sprite images (optional)",
     )
+    agent_group.add_argument(
+        "--enable-vision",
+        action="store_true",
+        help="Enable vision capabilities (webcam object detection)",
+    )
+    agent_group.add_argument(
+        "--camera-index",
+        type=int,
+        default=0,
+        help="Camera device index for vision (default: 0)",
+    )
     
     return parser.parse_args(args)
 
@@ -190,6 +201,8 @@ def create_config_from_args(args: argparse.Namespace) -> AssistantConfig:
         speech_rate=args.speech_rate,
         speech_volume=args.speech_volume,
         agent_mode=args.agent_mode,
+        enable_vision=args.enable_vision,
+        camera_index=args.camera_index,
     )
 
 

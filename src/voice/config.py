@@ -64,7 +64,7 @@ class AssistantConfig:
     
     # AI settings (LangChain + Ollama)
     ai_backend: AIBackend = AIBackend.LANGCHAIN_OLLAMA
-    ai_model: str = "gpt-oss:120b-cloud"
+    ai_model: str = "llama3.2"
     ollama_base_url: str = "http://localhost:11434"
     ai_temperature: float = 0.7
     system_prompt: str = "You are Cat, a helpful voice assistant. Keep responses concise and conversational."
@@ -83,6 +83,11 @@ class AssistantConfig:
     # Agent mode settings
     agent_mode: bool = False
     agent_system_prompt: str = ""  # Uses default from agent.py if empty
+    
+    # Vision settings
+    enable_vision: bool = False
+    camera_index: int = 0
+    vision_confidence: float = 0.5
     
     def __post_init__(self) -> None:
         """Validate configuration values after initialization."""

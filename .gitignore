@@ -47,3 +47,7 @@ voice_models/*.onnx.json
 
 # Logs
 *.log
+
+
+# My dirs
+experimentation

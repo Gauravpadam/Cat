@@ -27,6 +27,11 @@ pyobjc>=9.0; sys_platform == 'darwin'
 # UI/Animation
 pygame>=2.5.0
 
+# Computer Vision
+ultralytics>=8.0.0
+opencv-python>=4.8.0
+matplotlib>=3.7.0
+
 # Development and testing
 pytest>=7.4.0
 hypothesis>=6.92.0
